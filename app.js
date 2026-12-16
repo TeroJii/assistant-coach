@@ -3,6 +3,8 @@
 const gameTime = document.querySelector("#game-time");
 const shiftLength = document.querySelector("#shift-length");
 const timer = document.querySelector("#timer");
+const currentField = document.querySelector("#current-field");
+const currentFieldPlayers = document.querySelector("#current-field-players");
 const startGame = document.querySelector("#start-game");
 const pauseGame = document.querySelector("#pause-game");
 const timerStatus = document.querySelector("#timer-status");
@@ -62,12 +64,18 @@ function getRosterNames() {
   });
 }
 
-function renderCurrentLineup() {
-  startingPlayers.replaceChildren(...currentPlayers.map(name => {
+function renderPlayerList(list, names) {
+  list.replaceChildren(...names.map(name => {
     const item = document.createElement("li");
     item.textContent = name;
     return item;
   }));
+}
+
+function renderCurrentLineup() {
+  renderPlayerList(startingPlayers, currentPlayers);
+  renderPlayerList(currentFieldPlayers, currentPlayers);
+  currentField.hidden = currentPlayers.length === 0;
 }
 
 function getNextUpPlayers() {
@@ -254,6 +262,7 @@ swapPlayers.addEventListener("click", () => {
 for (const input of [goalie, players, fieldCount]) {
   input.addEventListener("input", () => {
     lineup.hidden = true;
+    currentField.hidden = true;
     lineupStatus.textContent = "";
   });
 }
@@ -265,6 +274,7 @@ shuffle.addEventListener("click", () => {
   const count = Number(fieldCount.value);
   if (names.length < count) {
     lineup.hidden = true;
+    currentField.hidden = true;
     lineupStatus.textContent = `Add at least ${count} field players to shuffle the lineup.`;
     return;
   }
