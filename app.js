@@ -129,6 +129,8 @@ function updateGame() {
     pauseGame.disabled = true;
     pauseGame.textContent = "Pause game";
     timerStatus.textContent = "Game finished.";
+    suggestedLineup = [];
+    substitution.hidden = true;
     renderPlayingTime();
   }
 }
@@ -205,6 +207,8 @@ pauseGame.addEventListener("click", () => {
 });
 
 applySubstitution.addEventListener("click", () => {
+  if (!suggestedLineup.length) return;
+  updateGame();
   if (!suggestedLineup.length) return;
   currentPlayers = suggestedLineup;
   suggestedLineup = [];
