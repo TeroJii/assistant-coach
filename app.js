@@ -74,7 +74,10 @@ function renderPlayerList(list, names) {
 
 function renderCurrentLineup() {
   renderPlayerList(startingPlayers, currentPlayers);
-  renderPlayerList(currentFieldPlayers, currentPlayers);
+  const goalieName = goalie.value.trim();
+  renderPlayerList(currentFieldPlayers, goalieName
+    ? [`Goalie: ${goalieName}`, ...currentPlayers]
+    : currentPlayers);
   currentField.hidden = currentPlayers.length === 0;
 }
 
