@@ -5,6 +5,13 @@ Helps your team to split time on the field evenly.
 
 Based on vanilla Javascript, assistant coach provides a simple applications that runs on your browser window, with mobile optimisation. 
 
+## First draft
+
+Open `index.html` in a browser. Set the game length in minutes and start the
+countdown. Enter a goalie and field players (one per line), choose the number
+of field players, and shuffle to select a starting lineup. The timer continues
+while the page remains open; it does not yet manage substitutions.
+
 1 ) Assistant coach asks for the length of the game, number of players on the field.
 2) assistant coach let's you input the name of the field players and the goalie. It then distributes the time on the field evenly
 3) the user can choose the length of the shift before new players are substituted.
