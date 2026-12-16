@@ -19,12 +19,35 @@
       <p id="timer" class="timer" role="timer" aria-label="Time remaining">25:00</p>
       <label for="game-time">Game length (minutes)</label>
       <input id="game-time" type="number" min="1" max="600" step="1" value="25" required>
-      <button id="start-game" type="button">Start game</button>
+      <label for="shift-length">Suggested substitution length (minutes)</label>
+      <input id="shift-length" type="number" min="1" max="600" step="1" value="5" required>
+      <div class="game-controls">
+        <button id="start-game" type="button">Start game</button>
+        <button id="pause-game" type="button" disabled>Pause game</button>
+      </div>
       <p id="timer-status" role="status"></p>
+      <div id="playing-time" hidden>
+        <h3>Field time</h3>
+        <p>Updates every 30 seconds.</p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th scope="col">Player</th><th scope="col">Time on field</th></tr>
+            </thead>
+            <tbody id="playing-time-rows"></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="substitution" hidden>
+        <h3>Substitution due</h3>
+        <p id="substitution-status" role="status"></p>
+        <ul id="suggested-players"></ul>
+        <button id="apply-substitution" type="button">Use suggested lineup</button>
+      </div>
     </section>
 
     <section aria-labelledby="lineup-heading">
-      <h2 id="lineup-heading">Starting lineup</h2>
+      <h2 id="lineup-heading">Field lineup</h2>
       <label for="goalie">Goalie name</label>
       <input id="goalie" type="text" autocomplete="off">
 
@@ -36,7 +59,7 @@
       <button id="shuffle" type="button">Shuffle starting lineup</button>
       <p id="lineup-status" role="status"></p>
       <div id="lineup" hidden>
-        <h3>Starting players</h3>
+        <h3>Players on field</h3>
         <p id="starting-goalie"></p>
         <ul id="starting-players"></ul>
       </div>
