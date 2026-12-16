@@ -91,7 +91,7 @@ function getNextUpPlayers() {
 }
 
 function renderNextUp() {
-  nextUpPlayers.replaceChildren(...getNextUpPlayers().map(name => {
+  nextUpPlayers.replaceChildren(...getNextUpPlayers().slice(0, currentPlayers.length).map(name => {
     const item = document.createElement("li");
     item.textContent = name;
     return item;
