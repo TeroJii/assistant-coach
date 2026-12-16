@@ -17,6 +17,10 @@
     <section aria-labelledby="game-heading">
       <h2 id="game-heading">Game timer</h2>
       <p id="timer" class="timer" role="timer" aria-label="Time remaining">25:00</p>
+      <div id="current-field" hidden>
+        <h3>Players currently on field</h3>
+        <ul id="current-field-players"></ul>
+      </div>
       <label for="game-time">Game length (minutes)</label>
       <input id="game-time" type="number" min="1" max="600" step="1" value="25" required>
       <label for="shift-length">Suggested substitution length (minutes)</label>
@@ -28,7 +32,7 @@
       <p id="timer-status" role="status"></p>
       <div id="playing-time" hidden>
         <h3>Field time</h3>
-        <p>Updates every 30 seconds.</p>
+        <p>Updates every 5 seconds.</p>
         <div class="table-scroll">
           <table>
             <thead>
@@ -41,8 +45,6 @@
       <div id="substitution" hidden>
         <h3>Substitution due</h3>
         <p id="substitution-status" role="status"></p>
-        <ul id="suggested-players"></ul>
-        <button id="apply-substitution" type="button">Use suggested lineup</button>
       </div>
     </section>
 
@@ -62,6 +64,9 @@
         <h3>Players on field</h3>
         <p id="starting-goalie"></p>
         <ul id="starting-players"></ul>
+        <h3>Next up</h3>
+        <ul id="next-up-players"></ul>
+        <button id="swap-players" type="button" disabled>Swap players</button>
       </div>
     </section>
   </main>

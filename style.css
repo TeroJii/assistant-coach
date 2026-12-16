@@ -86,6 +86,10 @@ button:disabled {
   cursor: default;
 }
 
+button.swap-due {
+  background: #b42318;
+}
+
 .table-scroll {
   overflow-x: auto;
 }
