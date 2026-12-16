@@ -18,12 +18,11 @@ const playingTime = document.querySelector("#playing-time");
 const playingTimeRows = document.querySelector("#playing-time-rows");
 const substitution = document.querySelector("#substitution");
 const substitutionStatus = document.querySelector("#substitution-status");
-const suggestedPlayers = document.querySelector("#suggested-players");
-const applySubstitution = document.querySelector("#apply-substitution");
+const nextUpPlayers = document.querySelector("#next-up-players");
+const swapPlayers = document.querySelector("#swap-players");
 
 let roster = [];
 let currentPlayers = [];
-let suggestedLineup = [];
 let fieldTimes = new Map();
 let gameDurationMs = 0;
 let shiftDurationMs = 0;
@@ -34,6 +33,7 @@ let nextSubstitutionAt = 0;
 let gameInterval = null;
 let playingTimeInterval = null;
 let gameRunning = false;
+let substitutionDue = false;
 
 function showTime(seconds) {
   const minutes = Math.floor(seconds / 60);
@@ -70,6 +70,23 @@ function renderCurrentLineup() {
   }));
 }
 
+function getNextUpPlayers() {
+  const active = new Set(currentPlayers);
+  return roster
+    .map((name, index) => ({ name, index, time: fieldTimes.get(name) || 0 }))
+    .filter(player => !active.has(player.name))
+    .sort((a, b) => a.time - b.time || a.index - b.index)
+    .map(player => player.name);
+}
+
+function renderNextUp() {
+  nextUpPlayers.replaceChildren(...getNextUpPlayers().map(name => {
+    const item = document.createElement("li");
+    item.textContent = name;
+    return item;
+  }));
+}
+
 function renderPlayingTime() {
   playingTimeRows.replaceChildren(...roster.map(name => {
     const row = document.createElement("tr");
@@ -83,23 +100,14 @@ function renderPlayingTime() {
   }));
 }
 
-function suggestSubstitution() {
-  const active = new Set(currentPlayers);
-  suggestedLineup = roster
-    .map((name, index) => ({ name, index, time: fieldTimes.get(name) || 0 }))
-    .sort((a, b) => a.time - b.time
-      || Number(active.has(a.name)) - Number(active.has(b.name))
-      || a.index - b.index)
-    .slice(0, Number(fieldCount.value))
-    .map(player => player.name);
-
-  suggestedPlayers.replaceChildren(...suggestedLineup.map(name => {
-    const item = document.createElement("li");
-    item.textContent = name;
-    return item;
-  }));
-  substitutionStatus.textContent = "Substitution time. The suggested lineup prioritizes players with the least field time.";
+function showSubstitutionDue() {
+  const hasSubstitutes = getNextUpPlayers().length > 0;
+  substitutionStatus.textContent = hasSubstitutes
+    ? "Substitution time. Swap players when ready."
+    : "Substitution time, but no substitutes are available.";
   substitution.hidden = false;
+  swapPlayers.disabled = !hasSubstitutes;
+  swapPlayers.classList.add("swap-due");
 }
 
 function updateGame() {
@@ -111,9 +119,9 @@ function updateGame() {
   lastAccountedElapsed = elapsed;
   showTime(Math.max(0, Math.ceil((gameDurationMs - elapsed) / 1000)));
 
-  if (elapsed >= nextSubstitutionAt && elapsed < gameDurationMs && substitution.hidden) {
-    suggestSubstitution();
-    nextSubstitutionAt = elapsed + shiftDurationMs;
+  if (elapsed >= nextSubstitutionAt && elapsed < gameDurationMs && !substitutionDue) {
+    substitutionDue = true;
+    showSubstitutionDue();
   }
 
   if (elapsed >= gameDurationMs) {
@@ -129,9 +137,12 @@ function updateGame() {
     pauseGame.disabled = true;
     pauseGame.textContent = "Pause game";
     timerStatus.textContent = "Game finished.";
-    suggestedLineup = [];
+    substitutionDue = false;
     substitution.hidden = true;
+    swapPlayers.disabled = true;
+    swapPlayers.classList.remove("swap-due");
     renderPlayingTime();
+    renderNextUp();
   }
 }
 
@@ -167,6 +178,7 @@ startGame.addEventListener("click", () => {
   elapsedBeforeRun = 0;
   lastAccountedElapsed = 0;
   nextSubstitutionAt = shiftDurationMs;
+  substitutionDue = false;
   runStartedAt = Date.now();
   gameRunning = true;
   gameTime.disabled = true;
@@ -177,10 +189,16 @@ startGame.addEventListener("click", () => {
   pauseGame.textContent = "Pause game";
   timerStatus.textContent = "Game in progress.";
   substitution.hidden = true;
+  swapPlayers.disabled = true;
+  swapPlayers.classList.remove("swap-due");
   playingTime.hidden = false;
   renderPlayingTime();
+  renderNextUp();
   gameInterval = setInterval(updateGame, 250);
-  playingTimeInterval = setInterval(renderPlayingTime, 30000);
+  playingTimeInterval = setInterval(() => {
+    renderPlayingTime();
+    renderNextUp();
+  }, 5000);
 });
 
 pauseGame.addEventListener("click", () => {
@@ -194,6 +212,7 @@ pauseGame.addEventListener("click", () => {
     pauseGame.textContent = "Resume game";
     timerStatus.textContent = "Game paused.";
     renderPlayingTime();
+    renderNextUp();
     return;
   }
 
@@ -206,16 +225,29 @@ pauseGame.addEventListener("click", () => {
   }
 });
 
-applySubstitution.addEventListener("click", () => {
-  if (!suggestedLineup.length) return;
+swapPlayers.addEventListener("click", () => {
+  if (!substitutionDue) return;
   updateGame();
-  if (!suggestedLineup.length) return;
-  currentPlayers = suggestedLineup;
-  suggestedLineup = [];
+  if (!substitutionDue) return;
+
+  const nextUp = getNextUpPlayers();
+  const incoming = nextUp.slice(0, currentPlayers.length);
+  const outgoing = [...currentPlayers]
+    .map((name, index) => ({ name, index, time: fieldTimes.get(name) || 0 }))
+    .sort((a, b) => b.time - a.time || a.index - b.index)
+    .slice(0, incoming.length)
+    .map(player => player.name);
+  const leaving = new Set(outgoing);
+  currentPlayers = currentPlayers.filter(name => !leaving.has(name)).concat(incoming);
+
   renderCurrentLineup();
   renderPlayingTime();
+  renderNextUp();
   substitution.hidden = true;
-  timerStatus.textContent = "Suggested lineup applied.";
+  substitutionDue = false;
+  swapPlayers.disabled = true;
+  swapPlayers.classList.remove("swap-due");
+  timerStatus.textContent = "Players swapped.";
   nextSubstitutionAt = getElapsedTime() + shiftDurationMs;
 });
 
@@ -237,14 +269,17 @@ shuffle.addEventListener("click", () => {
     return;
   }
 
-  for (let i = names.length - 1; i > 0; i--) {
+  const shuffledNames = [...names];
+  for (let i = shuffledNames.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [names[i], names[j]] = [names[j], names[i]];
+    [shuffledNames[i], shuffledNames[j]] = [shuffledNames[j], shuffledNames[i]];
   }
 
   startingGoalie.textContent = goalie.value.trim() ? `Goalie: ${goalie.value.trim()}` : "No goalie entered.";
-  currentPlayers = names.slice(0, count);
+  roster = names;
+  currentPlayers = shuffledNames.slice(0, count);
   renderCurrentLineup();
+  renderNextUp();
   lineupStatus.textContent = "Starting lineup shuffled.";
   lineup.hidden = false;
 });

@@ -10,9 +10,10 @@ Based on vanilla Javascript, assistant coach provides a simple applications that
 Open `index.html` in a browser. Set the game and suggested substitution lengths,
 enter a goalie and field players (one per line), choose the number of field
 players, and shuffle to select a starting lineup. Start the game to track field
-time; every shift, the app suggests a lineup favoring players with less field
-time. Apply the suggestion when substitutions are made. Pause and resume the
-game timer as needed. Player field time refreshes every 30 seconds.
+time; the next-up list ranks available substitutes by least field time. When a
+shift is due, swap players to rotate the next-up players onto the field. Pause
+and resume the game timer as needed. Player field time refreshes every five
+seconds.
 
 1 ) Assistant coach asks for the length of the game, number of players on the field.
 2) assistant coach let's you input the name of the field players and the goalie. It then distributes the time on the field evenly
