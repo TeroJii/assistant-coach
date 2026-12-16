@@ -1,0 +1,88 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #172e2a;
+  background: #f1f6f3;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+h1, h2, h3 {
+  margin: 0 0 0.75rem;
+}
+
+header p {
+  color: #4a625d;
+}
+
+section {
+  background: white;
+  border: 1px solid #d6e4dc;
+  border-radius: 0.75rem;
+  margin-top: 1rem;
+  padding: 1.25rem;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin: 1rem 0 0.4rem;
+}
+
+label span {
+  font-weight: 400;
+}
+
+input, textarea, button {
+  font: inherit;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 0.7rem;
+  border: 1px solid #81978e;
+  border-radius: 0.4rem;
+}
+
+textarea {
+  resize: vertical;
+}
+
+button {
+  width: 100%;
+  margin-top: 1rem;
+  padding: 0.8rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: #17684d;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.timer {
+  font-size: 3rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+
+[role="status"]:empty {
+  display: none;
+}

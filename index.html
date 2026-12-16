@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assistant Coach</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Assistant Coach</h1>
+      <p>Set up your game and shuffle a starting lineup.</p>
+    </header>
+
+    <section aria-labelledby="game-heading">
+      <h2 id="game-heading">Game timer</h2>
+      <p id="timer" class="timer" role="timer" aria-label="Time remaining">25:00</p>
+      <label for="game-time">Game length (minutes)</label>
+      <input id="game-time" type="number" min="1" max="600" step="1" value="25" required>
+      <button id="start-game" type="button">Start game</button>
+      <p id="timer-status" role="status"></p>
+    </section>
+
+    <section aria-labelledby="lineup-heading">
+      <h2 id="lineup-heading">Starting lineup</h2>
+      <label for="goalie">Goalie name</label>
+      <input id="goalie" type="text" autocomplete="off">
+
+      <label for="players">Field players <span>(one name per line)</span></label>
+      <textarea id="players" rows="6" placeholder="Add player names, one per line"></textarea>
+
+      <label for="field-count">Players on the field <span>(excluding goalie)</span></label>
+      <input id="field-count" type="number" min="1" max="99" step="1" value="3" required>
+      <button id="shuffle" type="button">Shuffle starting lineup</button>
+      <p id="lineup-status" role="status"></p>
+      <div id="lineup" hidden>
+        <h3>Starting players</h3>
+        <p id="starting-goalie"></p>
+        <ul id="starting-players"></ul>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
