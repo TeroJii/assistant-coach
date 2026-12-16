@@ -290,6 +290,7 @@ shuffle.addEventListener("click", () => {
 
   startingGoalie.textContent = goalie.value.trim() ? `Goalie: ${goalie.value.trim()}` : "No goalie entered.";
   roster = names;
+  fieldTimes = new Map();
   currentPlayers = shuffledNames.slice(0, count);
   renderCurrentLineup();
   renderNextUp();
