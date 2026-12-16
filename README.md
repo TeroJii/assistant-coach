@@ -16,3 +16,9 @@ while the page remains open; it does not yet manage substitutions.
 2) assistant coach let's you input the name of the field players and the goalie. It then distributes the time on the field evenly
 3) the user can choose the length of the shift before new players are substituted.
 4) the app runs a timer and let's the coach know when it is time to make the substitutions
+
+## GitHub Pages
+
+In the repository's Pages settings, set the build and deployment source to
+**GitHub Actions**. Pushes to `main` then publish the static site automatically;
+pull requests to `main` only check that the site can be staged.
