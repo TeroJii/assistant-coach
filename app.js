@@ -12,6 +12,10 @@ const goalie = document.querySelector("#goalie");
 const players = document.querySelector("#players");
 const fieldCount = document.querySelector("#field-count");
 const shuffle = document.querySelector("#shuffle");
+const chooseLineup = document.querySelector("#choose-lineup");
+const manualLineup = document.querySelector("#manual-lineup");
+const manualPlayers = document.querySelector("#manual-players");
+const useLineup = document.querySelector("#use-lineup");
 const lineupStatus = document.querySelector("#lineup-status");
 const lineup = document.querySelector("#lineup");
 const playingTime = document.querySelector("#playing-time");
@@ -183,7 +187,7 @@ function updateGame() {
     gameRunning = false;
     gameTime.disabled = false;
     shiftLength.disabled = false;
-    for (const input of [goalie, players, fieldCount, shuffle]) input.disabled = false;
+    setLineupInputsDisabled(false);
     startGame.disabled = false;
     pauseGame.disabled = true;
     pauseGame.textContent = "Pause game";
@@ -198,7 +202,7 @@ function updateGame() {
 }
 
 function setLineupInputsDisabled(disabled) {
-  for (const input of [goalie, players, fieldCount, shuffle]) input.disabled = disabled;
+  for (const input of [goalie, players, fieldCount, shuffle, chooseLineup, manualLineup]) input.disabled = disabled;
 }
 
 gameTime.addEventListener("input", () => {
@@ -215,7 +219,7 @@ startGame.addEventListener("click", () => {
   if (!gameTime.reportValidity() || !shiftLength.reportValidity()) return;
 
   if (lineup.hidden) {
-    timerStatus.textContent = "Shuffle a starting lineup before starting the game.";
+    timerStatus.textContent = "Choose or shuffle a starting lineup before starting the game.";
     return;
   }
 
@@ -303,9 +307,59 @@ for (const input of [goalie, players, fieldCount]) {
   input.addEventListener("input", () => {
     lineup.hidden = true;
     currentField.hidden = true;
+    manualLineup.hidden = true;
     lineupStatus.textContent = "";
   });
 }
+
+function setStartingLineup(names, selected, status) {
+  roster = names;
+  fieldTimes = new Map();
+  currentPlayers = selected;
+  renderCurrentLineup();
+  renderNextUp();
+  lineupStatus.textContent = status;
+  timerStatus.textContent = "";
+  manualLineup.hidden = true;
+  lineup.hidden = false;
+  selectTab(tabs[1]);
+  tabs[1].focus();
+}
+
+chooseLineup.addEventListener("click", () => {
+  if (!fieldCount.reportValidity()) return;
+
+  const names = getRosterNames();
+  const count = Number(fieldCount.value);
+  lineup.hidden = true;
+  currentField.hidden = true;
+  manualLineup.hidden = true;
+  if (names.length < count) {
+    lineupStatus.textContent = `Add at least ${count} field players to choose the lineup.`;
+    return;
+  }
+
+  manualPlayers.replaceChildren(...names.map(name => {
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = name;
+    label.append(input, document.createTextNode(name));
+    return label;
+  }));
+  lineupStatus.textContent = `Select ${count} field players.`;
+  manualLineup.hidden = false;
+});
+
+useLineup.addEventListener("click", () => {
+  const selected = [...manualPlayers.querySelectorAll("input:checked")].map(input => input.value);
+  const count = Number(fieldCount.value);
+  if (selected.length !== count) {
+    lineupStatus.textContent = `Select exactly ${count} field players.`;
+    return;
+  }
+  setStartingLineup(getRosterNames(), selected, "Starting lineup selected.");
+});
 
 shuffle.addEventListener("click", () => {
   if (!fieldCount.reportValidity()) return;
@@ -315,6 +369,7 @@ shuffle.addEventListener("click", () => {
   if (names.length < count) {
     lineup.hidden = true;
     currentField.hidden = true;
+    manualLineup.hidden = true;
     lineupStatus.textContent = `Add at least ${count} field players to shuffle the lineup.`;
     return;
   }
@@ -325,14 +380,5 @@ shuffle.addEventListener("click", () => {
     [shuffledNames[i], shuffledNames[j]] = [shuffledNames[j], shuffledNames[i]];
   }
 
-  roster = names;
-  fieldTimes = new Map();
-  currentPlayers = shuffledNames.slice(0, count);
-  renderCurrentLineup();
-  renderNextUp();
-  lineupStatus.textContent = "Starting lineup shuffled.";
-  timerStatus.textContent = "";
-  lineup.hidden = false;
-  selectTab(tabs[1]);
-  tabs[1].focus();
+  setStartingLineup(names, shuffledNames.slice(0, count), "Starting lineup shuffled.");
 });
