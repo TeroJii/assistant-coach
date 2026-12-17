@@ -9,7 +9,9 @@ Based on vanilla Javascript, assistant coach provides a simple applications that
 
 Open `index.html` in a browser. On the Setup tab, set the game and suggested substitution lengths,
 enter a goalie and field players (one per line), choose the number of field
-players, and shuffle to select a starting lineup. On the Game tab, start the game to track field
+players, and either shuffle or manually select the starting field players. For manual selection,
+choose exactly the configured number of field players and select "Use selected lineup".
+On the Game tab, start the game to track field
 time; the next-up list pairs available substitutes ranked by least field time with the players coming off. When a
 shift is due, swap players to rotate the next-up players onto the field. Pause
 and resume the game timer as needed. Player field time refreshes every five

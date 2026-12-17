@@ -11,7 +11,7 @@
   <main>
     <header>
       <h1>Assistant Coach</h1>
-      <p>Set up your game and shuffle a starting lineup.</p>
+      <p>Set up your game and choose or shuffle a starting lineup.</p>
     </header>
 
     <div class="tabs" role="tablist" aria-label="Game views">
@@ -36,6 +36,12 @@
       <label for="field-count">Players on the field <span>(excluding goalie)</span></label>
       <input id="field-count" type="number" min="1" max="99" step="1" value="3" required>
       <button id="shuffle" type="button">Shuffle starting lineup</button>
+      <button id="choose-lineup" type="button">Choose starting lineup manually</button>
+      <fieldset id="manual-lineup" hidden>
+        <legend>Select the starting field players</legend>
+        <div id="manual-players"></div>
+        <button id="use-lineup" type="button">Use selected lineup</button>
+      </fieldset>
       <p id="lineup-status" role="status"></p>
     </section>
 

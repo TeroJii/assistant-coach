@@ -73,6 +73,19 @@ textarea {
   resize: vertical;
 }
 
+#manual-lineup {
+  margin-top: 1rem;
+}
+
+#manual-players label {
+  font-weight: 400;
+}
+
+#manual-players input {
+  width: auto;
+  margin-right: 0.5rem;
+}
+
 button {
   width: 100%;
   margin-top: 1rem;
