@@ -26,12 +26,26 @@ header p {
   color: #4a625d;
 }
 
+.tabs {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.tabs button[aria-selected="false"] {
+  background: #d6e4dc;
+  color: #172e2a;
+}
+
 section {
   background: white;
   border: 1px solid #d6e4dc;
   border-radius: 0.75rem;
   margin-top: 1rem;
   padding: 1.25rem;
+}
+
+.lineup-heading {
+  margin-top: 1.5rem;
 }
 
 label {
@@ -105,7 +119,7 @@ th, td {
   border-bottom: 1px solid #d6e4dc;
 }
 
-th:last-child, td:last-child {
+#playing-time th:last-child, #playing-time td:last-child {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }

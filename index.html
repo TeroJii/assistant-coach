@@ -14,22 +14,56 @@
       <p>Set up your game and shuffle a starting lineup.</p>
     </header>
 
-    <section aria-labelledby="game-heading">
+    <div class="tabs" role="tablist" aria-label="Game views">
+      <button id="setup-tab" type="button" role="tab" aria-selected="true" aria-controls="setup-panel">Setup</button>
+      <button id="game-tab" type="button" role="tab" aria-selected="false" aria-controls="game-panel" tabindex="-1">Game</button>
+    </div>
+
+    <section id="setup-panel" role="tabpanel" aria-labelledby="setup-tab">
+      <h2>Game setup</h2>
+      <label for="game-time">Game length (minutes)</label>
+      <input id="game-time" type="number" min="1" max="600" step="1" value="25" required>
+      <label for="shift-length">Suggested substitution length (minutes)</label>
+      <input id="shift-length" type="number" min="1" max="600" step="1" value="5" required>
+
+      <h2 class="lineup-heading">Field lineup</h2>
+      <label for="goalie">Goalie name</label>
+      <input id="goalie" type="text" autocomplete="off">
+
+      <label for="players">Field players <span>(one name per line)</span></label>
+      <textarea id="players" rows="6" placeholder="Add player names, one per line"></textarea>
+
+      <label for="field-count">Players on the field <span>(excluding goalie)</span></label>
+      <input id="field-count" type="number" min="1" max="99" step="1" value="3" required>
+      <button id="shuffle" type="button">Shuffle starting lineup</button>
+      <p id="lineup-status" role="status"></p>
+    </section>
+
+    <section id="game-panel" role="tabpanel" aria-labelledby="game-tab" hidden>
       <h2 id="game-heading">Game timer</h2>
       <p id="timer" class="timer" role="timer" aria-label="Time remaining">25:00</p>
       <div id="current-field" hidden>
         <h3>Players currently on field</h3>
         <ul id="current-field-players"></ul>
       </div>
-      <label for="game-time">Game length (minutes)</label>
-      <input id="game-time" type="number" min="1" max="600" step="1" value="25" required>
-      <label for="shift-length">Suggested substitution length (minutes)</label>
-      <input id="shift-length" type="number" min="1" max="600" step="1" value="5" required>
       <div class="game-controls">
         <button id="start-game" type="button">Start game</button>
         <button id="pause-game" type="button" disabled>Pause game</button>
       </div>
+      <button id="swap-players" type="button" disabled>Swap players</button>
       <p id="timer-status" role="status"></p>
+      <div id="lineup" hidden>
+        <h3>Next substitutions</h3>
+        <p id="no-substitutes" hidden>No substitutes available.</p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th scope="col">Coming off</th><th scope="col">Next up</th></tr>
+            </thead>
+            <tbody id="next-substitution-rows"></tbody>
+          </table>
+        </div>
+      </div>
       <div id="playing-time" hidden>
         <h3>Field time</h3>
         <p>Updates every 5 seconds.</p>
@@ -48,27 +82,6 @@
       </div>
     </section>
 
-    <section aria-labelledby="lineup-heading">
-      <h2 id="lineup-heading">Field lineup</h2>
-      <label for="goalie">Goalie name</label>
-      <input id="goalie" type="text" autocomplete="off">
-
-      <label for="players">Field players <span>(one name per line)</span></label>
-      <textarea id="players" rows="6" placeholder="Add player names, one per line"></textarea>
-
-      <label for="field-count">Players on the field <span>(excluding goalie)</span></label>
-      <input id="field-count" type="number" min="1" max="99" step="1" value="3" required>
-      <button id="shuffle" type="button">Shuffle starting lineup</button>
-      <p id="lineup-status" role="status"></p>
-      <div id="lineup" hidden>
-        <h3>Players on field</h3>
-        <p id="starting-goalie"></p>
-        <ul id="starting-players"></ul>
-        <h3>Next up</h3>
-        <ul id="next-up-players"></ul>
-        <button id="swap-players" type="button" disabled>Swap players</button>
-      </div>
-    </section>
   </main>
 </body>
 </html>

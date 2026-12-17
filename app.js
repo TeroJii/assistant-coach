@@ -14,14 +14,39 @@ const fieldCount = document.querySelector("#field-count");
 const shuffle = document.querySelector("#shuffle");
 const lineupStatus = document.querySelector("#lineup-status");
 const lineup = document.querySelector("#lineup");
-const startingGoalie = document.querySelector("#starting-goalie");
-const startingPlayers = document.querySelector("#starting-players");
 const playingTime = document.querySelector("#playing-time");
 const playingTimeRows = document.querySelector("#playing-time-rows");
 const substitution = document.querySelector("#substitution");
 const substitutionStatus = document.querySelector("#substitution-status");
-const nextUpPlayers = document.querySelector("#next-up-players");
+const nextSubstitutionRows = document.querySelector("#next-substitution-rows");
+const noSubstitutes = document.querySelector("#no-substitutes");
 const swapPlayers = document.querySelector("#swap-players");
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+
+function selectTab(tab) {
+  for (const item of tabs) {
+    const selected = item === tab;
+    item.setAttribute("aria-selected", String(selected));
+    item.tabIndex = selected ? 0 : -1;
+    document.getElementById(item.getAttribute("aria-controls")).hidden = !selected;
+  }
+}
+
+for (const tab of tabs) {
+  tab.addEventListener("click", () => selectTab(tab));
+  tab.addEventListener("keydown", event => {
+    const index = tabs.indexOf(tab);
+    let next;
+    if (event.key === "ArrowRight") next = tabs[(index + 1) % tabs.length];
+    else if (event.key === "ArrowLeft") next = tabs[(index + tabs.length - 1) % tabs.length];
+    else if (event.key === "Home") next = tabs[0];
+    else if (event.key === "End") next = tabs[tabs.length - 1];
+    else return;
+    event.preventDefault();
+    selectTab(next);
+    next.focus();
+  });
+}
 
 let roster = [];
 let currentPlayers = [];
@@ -73,7 +98,6 @@ function renderPlayerList(list, names) {
 }
 
 function renderCurrentLineup() {
-  renderPlayerList(startingPlayers, currentPlayers);
   const goalieName = goalie.value.trim();
   renderPlayerList(currentFieldPlayers, goalieName
     ? [`Goalie: ${goalieName}`, ...currentPlayers]
@@ -90,11 +114,27 @@ function getNextUpPlayers() {
     .map(player => player.name);
 }
 
+function getNextSubstitution() {
+  const incoming = getNextUpPlayers().slice(0, currentPlayers.length);
+  const outgoing = [...currentPlayers]
+    .map((name, index) => ({ name, index, time: fieldTimes.get(name) || 0 }))
+    .sort((a, b) => b.time - a.time || a.index - b.index)
+    .slice(0, incoming.length)
+    .map(player => player.name);
+  return { incoming, outgoing };
+}
+
 function renderNextUp() {
-  nextUpPlayers.replaceChildren(...getNextUpPlayers().slice(0, currentPlayers.length).map(name => {
-    const item = document.createElement("li");
-    item.textContent = name;
-    return item;
+  const { incoming, outgoing } = getNextSubstitution();
+  noSubstitutes.hidden = incoming.length > 0;
+  nextSubstitutionRows.replaceChildren(...incoming.map((name, index) => {
+    const row = document.createElement("tr");
+    const outgoingCell = document.createElement("td");
+    const incomingCell = document.createElement("td");
+    outgoingCell.textContent = outgoing[index];
+    incomingCell.textContent = name;
+    row.append(outgoingCell, incomingCell);
+    return row;
   }));
 }
 
@@ -169,6 +209,9 @@ gameTime.addEventListener("input", () => {
 });
 
 startGame.addEventListener("click", () => {
+  if (!gameTime.checkValidity() || !shiftLength.checkValidity()) {
+    selectTab(tabs[0]);
+  }
   if (!gameTime.reportValidity() || !shiftLength.reportValidity()) return;
 
   if (lineup.hidden) {
@@ -241,13 +284,7 @@ swapPlayers.addEventListener("click", () => {
   updateGame();
   if (!substitutionDue) return;
 
-  const nextUp = getNextUpPlayers();
-  const incoming = nextUp.slice(0, currentPlayers.length);
-  const outgoing = [...currentPlayers]
-    .map((name, index) => ({ name, index, time: fieldTimes.get(name) || 0 }))
-    .sort((a, b) => b.time - a.time || a.index - b.index)
-    .slice(0, incoming.length)
-    .map(player => player.name);
+  const { incoming, outgoing } = getNextSubstitution();
   const leaving = new Set(outgoing);
   currentPlayers = currentPlayers.filter(name => !leaving.has(name)).concat(incoming);
 
@@ -288,12 +325,14 @@ shuffle.addEventListener("click", () => {
     [shuffledNames[i], shuffledNames[j]] = [shuffledNames[j], shuffledNames[i]];
   }
 
-  startingGoalie.textContent = goalie.value.trim() ? `Goalie: ${goalie.value.trim()}` : "No goalie entered.";
   roster = names;
   fieldTimes = new Map();
   currentPlayers = shuffledNames.slice(0, count);
   renderCurrentLineup();
   renderNextUp();
   lineupStatus.textContent = "Starting lineup shuffled.";
+  timerStatus.textContent = "";
   lineup.hidden = false;
+  selectTab(tabs[1]);
+  tabs[1].focus();
 });
