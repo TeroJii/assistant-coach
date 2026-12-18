@@ -58,11 +58,11 @@ label span {
   font-weight: 400;
 }
 
-input, textarea, button {
+input, textarea, select, button {
   font: inherit;
 }
 
-input, textarea {
+input, textarea, select {
   width: 100%;
   padding: 0.7rem;
   border: 1px solid #81978e;
@@ -142,6 +142,27 @@ th, td {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   margin: 0;
+}
+
+.game-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.scoreboard {
+  flex: 1;
+  min-width: 0;
+}
+
+.scoreboard div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.scoreboard span {
+  overflow-wrap: anywhere;
 }
 
 [role="status"]:empty {

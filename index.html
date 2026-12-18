@@ -25,6 +25,13 @@
       <input id="game-time" type="number" min="1" max="600" step="1" value="25" required>
       <label for="shift-length">Suggested substitution length (minutes)</label>
       <input id="shift-length" type="number" min="1" max="600" step="1" value="5" required>
+      <label for="opposition-name">Opposing team name</label>
+      <input id="opposition-name" type="text" autocomplete="off">
+      <label for="team-side">Your team plays</label>
+      <select id="team-side">
+        <option value="home">Home</option>
+        <option value="away">Away</option>
+      </select>
 
       <h2 class="lineup-heading">Field lineup</h2>
       <label for="goalie">Goalie name</label>
@@ -47,7 +54,13 @@
 
     <section id="game-panel" role="tabpanel" aria-labelledby="game-tab" hidden>
       <h2 id="game-heading">Game timer</h2>
-      <p id="timer" class="timer" role="timer" aria-label="Time remaining">25:00</p>
+      <div class="game-summary">
+        <p id="timer" class="timer" role="timer" aria-label="Time remaining">25:00</p>
+        <div class="scoreboard" aria-label="Scoreboard" aria-live="polite">
+          <div><span id="home-team">Your team (Home)</span> <strong id="home-score">0</strong></div>
+          <div><span id="away-team">Opposition (Away)</span> <strong id="away-score">0</strong></div>
+        </div>
+      </div>
       <div id="current-field" hidden>
         <h3>Players currently on field</h3>
         <ul id="current-field-players"></ul>
@@ -55,6 +68,8 @@
       <div class="game-controls">
         <button id="start-game" type="button">Start game</button>
         <button id="pause-game" type="button" disabled>Pause game</button>
+        <button id="score" type="button">Score</button>
+        <button id="score-opposition" type="button">Score opposition</button>
       </div>
       <button id="swap-players" type="button" disabled>Swap players</button>
       <p id="timer-status" role="status"></p>

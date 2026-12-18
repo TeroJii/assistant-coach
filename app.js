@@ -2,7 +2,15 @@
 
 const gameTime = document.querySelector("#game-time");
 const shiftLength = document.querySelector("#shift-length");
+const oppositionName = document.querySelector("#opposition-name");
+const teamSide = document.querySelector("#team-side");
 const timer = document.querySelector("#timer");
+const homeTeam = document.querySelector("#home-team");
+const awayTeam = document.querySelector("#away-team");
+const homeScore = document.querySelector("#home-score");
+const awayScore = document.querySelector("#away-score");
+const score = document.querySelector("#score");
+const scoreOpposition = document.querySelector("#score-opposition");
 const currentField = document.querySelector("#current-field");
 const currentFieldPlayers = document.querySelector("#current-field-players");
 const startGame = document.querySelector("#start-game");
@@ -65,6 +73,28 @@ let gameInterval = null;
 let playingTimeInterval = null;
 let gameRunning = false;
 let substitutionDue = false;
+let teamGoals = 0;
+let oppositionGoals = 0;
+
+function renderScore() {
+  const isHome = teamSide.value === "home";
+  const opponent = oppositionName.value.trim() || "Opposition";
+  homeTeam.textContent = `${isHome ? "Your team" : opponent} (Home)`;
+  awayTeam.textContent = `${isHome ? opponent : "Your team"} (Away)`;
+  homeScore.textContent = isHome ? teamGoals : oppositionGoals;
+  awayScore.textContent = isHome ? oppositionGoals : teamGoals;
+}
+
+oppositionName.addEventListener("input", renderScore);
+teamSide.addEventListener("change", renderScore);
+score.addEventListener("click", () => {
+  teamGoals++;
+  renderScore();
+});
+scoreOpposition.addEventListener("click", () => {
+  oppositionGoals++;
+  renderScore();
+});
 
 function showTime(seconds) {
   const minutes = Math.floor(seconds / 60);
@@ -229,6 +259,9 @@ startGame.addEventListener("click", () => {
     return;
   }
 
+  teamGoals = 0;
+  oppositionGoals = 0;
+  renderScore();
   gameDurationMs = Number(gameTime.value) * 60 * 1000;
   shiftDurationMs = Number(shiftLength.value) * 60 * 1000;
   currentPlayers = currentPlayers.filter(name => roster.includes(name));
