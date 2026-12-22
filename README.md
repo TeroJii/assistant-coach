@@ -6,7 +6,8 @@ and suggesting substitutions as the game progresses.
 
 ## How to use it
 
-Open `index.html` in a browser.
+Navigate to <https://terojii.github.io/assistant-coach/>. 
+(Open `index.html` in a browser to run locally.)
 
 1. On the **Setup** tab, enter the game length and suggested substitution
    length in minutes. Optionally enter the opposing team name and choose whether
